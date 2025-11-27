@@ -1,0 +1,82 @@
+{
+  "4": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "v1-5-pruned-emaonly-fp16.safetensors"
+    }
+  },
+  "5": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "masterpiece, best quality, 1girl, solo, long hair, blue eyes, white dress, standing on a grassy field, sunny day, volumetric lighting, intricate details, highly detailed face",
+      "clip": [4, 1]
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "(low quality, worst quality:1.4), (bad anatomy), (bad hands), (text), (watermark), blurry, ugly, out of frame, deformed, disfigured",
+      "clip": [4, 1]
+    }
+  },
+  "7": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 512,
+      "height": 768,
+      "batch_size": 1
+    }
+  },
+  "8": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [4, 0],
+      "seed": 42,
+      "steps": 25,
+      "cfg": 7.0,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "karras",
+      "positive": [5, 0],
+      "negative": [6, 0],
+      "latent_image": [7, 0],
+      "denoise": 1.0
+    }
+  },
+  "9": {
+    "class_type": "LatentUpscaleBy",
+    "inputs": {
+      "samples": [8, 0],
+      "scale_factor": 2.0,
+      "upscale_method": "bicubic"
+    }
+  },
+  "10": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [4, 0],
+      "seed": 42,
+      "steps": 25,
+      "cfg": 7.0,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "karras",
+      "positive": [5, 0],
+      "negative": [6, 0],
+      "latent_image": [9, 0],
+      "denoise": 0.6
+    }
+  },
+  "11": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [10, 0],
+      "vae": [4, 2]
+    }
+  },
+  "12": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [11, 0],
+      "filename_prefix": "HiresFix_Experiment"
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "4": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "v1-5-pruned-emaonly-fp16.safetensors"
+    }
+  },
+  "5": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "masterpiece, best quality, 1girl, solo, cute, school uniform, standing, dynamic pose, outdoor, sunny day",
+      "clip": [4, 1]
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "(low quality, worst quality:1.4), blurry, ugly, deformed, disfigured, text, watermark, bad anatomy, bad hands",
+      "clip": [4, 1]
+    }
+  },
+  "7": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 512,
+      "height": 768,
+      "batch_size": 1
+    }
+  },
+  "8": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "image (1).png"
+    }
+  },
+  "9": {
+    "class_type": "OpenposePreprocessor",
+    "inputs": {
+      "image": [8, 0]
+    }
+  },
+  "10": {
+    "class_type": "ControlNetLoader",
+    "inputs": {
+      "control_net_name": "control_v11p_sd15_openpose.pth"
+    }
+  },
+  "11": {
+    "class_type": "ControlNetApply",
+    "inputs": {
+      "strength": 1.0,
+      "conditioning": [5, 0],  
+      "control_net": [10, 0],
+      "image": [9, 0]
+    }
+  },
+  "12": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [4, 0],
+      "seed": 42,
+      "steps": 25,
+      "cfg": 7.0,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "karras",
+      "positive": [11, 0],  
+      "negative": [6, 0],   
+      "latent_image": [7, 0],
+      "denoise": 1.0
+    }
+  },
+  "13": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [12, 0],
+      "vae": [4, 2]
+    }
+  },
+  "14": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [13, 0],
+      "filename_prefix": "ControlNet_OpenPose_Experiment"
+    }
+  }
+}

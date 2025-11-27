@@ -1,0 +1,103 @@
+{
+    "1": {
+      "inputs": {
+        "ckpt_name": "v1-5-pruned-emaonly-fp16.safetensors"
+      },
+      "class_type": "CheckpointLoaderSimple",
+      "_meta": {
+        "title": "CheckpointLoaderSimple"
+      }
+    },
+    "9": {
+      "inputs": {
+        "model": ["1", 0],
+        "clip": ["1", 1],
+        "lora_name": "MJ52.safetensors",
+        "strength_model": 1.0,
+        "strength_clip": 1.0
+      },
+      "class_type": "LoraLoader",
+      "_meta": {
+        "title": "LoraLoader"
+      }
+    },
+    "10": {
+      "inputs": {
+        "clip": ["9", 1],
+        "stop_at_clip_layer": -1
+      },
+      "class_type": "CLIPSetLastLayer",
+      "_meta": {
+        "title": "CLIP Set Last Layer"
+      }
+    },
+    "2": {
+      "inputs": {
+        "text": "A beautiful landscape, green fields, blue sky, fluffy clouds, sun shining, highly detailed, serene",
+        "clip": ["10", 0]
+      },
+      "class_type": "CLIPTextEncode",
+      "_meta": {
+        "title": "CLIPTextEncode"
+      }
+    },
+    "3": {
+      "inputs": {
+        "text": "bad_prompt, low quality, bad anatomy, deformed, ugly, blurry, text, watermark, signature",
+        "clip": ["10", 0]
+      },
+      "class_type": "CLIPTextEncode",
+      "_meta": {
+        "title": "CLIPTextEncode"
+      }
+    },
+    "4": {
+      "inputs": {
+        "width": 512,
+        "height": 768,
+        "batch_size": 1
+      },
+      "class_type": "EmptyLatentImage",
+      "_meta": {
+        "title": "EmptyLatentImage"
+      }
+    },
+    "5": {
+      "inputs": {
+        "model": ["9", 0],
+        "seed": 152717,
+        "steps": 25,
+        "cfg": 7.0,
+        "sampler_name": "euler_ancestral",
+        "scheduler": "karras",
+        "positive": ["2", 0],
+        "negative": ["3", 0],
+        "latent_image": ["4", 0],
+        "denoise": 1.0
+      },
+      "class_type": "KSampler",
+      "_meta": {
+        "title": "KSampler"
+      }
+    },
+    "6": {
+      "inputs": {
+        "samples": ["5", 0],
+        "vae": ["1", 2]
+      },
+      "class_type": "VAEDecode",
+      "_meta": {
+        "title": "VAEDecode"
+      }
+    },
+    "7": {
+      "inputs": {
+        "images": ["6", 0],
+        "filename_prefix": "ComfyUI_Day2_CLIPSkip"
+      },
+      "class_type": "SaveImage",
+      "_meta": {
+        "title": "SaveImage"
+      }
+    }
+  }

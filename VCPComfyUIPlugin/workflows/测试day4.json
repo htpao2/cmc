@@ -1,0 +1,70 @@
+{
+  "4": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "v1-5-pruned-emaonly-fp16.safetensors"
+    }
+  },
+  "5": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "masterpiece, best quality, clear face, expressive eyes, smooth skin, delicate features, high resolution face, detailed facial expression",
+      "clip": [4, 1]
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "(low quality, worst quality:1.4), blurry face, distorted eyes, deformed nose, bad anatomy, ugly, disfigured, text, watermark",
+      "clip": [4, 1]
+    }
+  },
+  "7": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "image (1).png"
+    }
+  },
+  "8": {
+    "class_type": "SAMLoader",
+    "inputs": {
+      "model_name": "sam_vit_b_01ec64.pth"
+    }
+  },
+  "9": {
+    "class_type": "UltralyticsDetectorProvider",
+    "inputs": {
+      "model_name": "bbox/face_yolov8m.pt"
+    }
+  },
+  "10": {
+    "class_type": "FaceDetailer",
+    "inputs": {
+      "image": [7, 0],
+      "model": [4, 0],
+      "clip": [4, 1],
+      "vae": [4, 2],
+      "positive": [5, 0],
+      "negative": [6, 0],
+      "sam_model": [8, 0],
+      "detector_model": [9, 0],
+      "denoise": 0.5,
+      "seed": 42,
+      "steps": 25,
+      "cfg": 7.0,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "karras",
+      "bbox_threshold": 0.8,
+      "drop_threshold": 0.3,
+      "mask_grow_value": 4,
+      "mask_blur": 4
+    }
+  },
+  "11": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [10, 0],
+      "filename_prefix": "FaceDetailer_Experiment"
+    }
+  }
+}
