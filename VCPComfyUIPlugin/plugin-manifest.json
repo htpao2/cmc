@@ -1,16 +1,16 @@
 {
   "name": "VCPComfyUIPlugin",
   "displayName": "VCP ComfyUI Connector",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Allows AI to generate images using a local ComfyUI instance via VCP.",
   "author": "Your Name / AI Assistant",
-  "pluginType": "synchronous",
+  "pluginType": "asynchronous",
   "entryPoint": {
     "command": "python ./main.py"
   },
   "communication": {
     "protocol": "stdio",
-    "timeout": 300000
+    "timeout": 1800000
   },
   "configSchema": [
     {
@@ -25,11 +25,11 @@
       "type": "string",
       "description": "Relative path to the directory containing ComfyUI API workflow JSON files (e.g., ./workflows).",
       "required": false,
-      "default": "workflows" 
+      "default": "workflows"
     },
     {
       "name": "COMFYUI_OUTPUT_IMAGE_TYPE",
-      "type": "string", 
+      "type": "string",
       "description": "Type of image data to return: 'url' (direct URL from ComfyUI) or 'base64' (base64 encoded image data).",
       "required": false,
       "default": "url"
@@ -39,14 +39,14 @@
       "type": "number",
       "description": "Timeout in seconds for individual requests to ComfyUI server (e.g., polling history).",
       "required": false,
-      "default": 120 
+      "default": 120
     }
   ],
   "capabilities": {
     "invocationCommands": [
       {
         "command": "generate_image",
-        "description": "Generates an image using ComfyUI. Provide either 'workflow_id' to use a pre-existing workflow file or 'workflow_json' to use a dynamically generated one. Optional parameters: prompt, negative_prompt, model_name, seed, steps, cfg, custom_params.",
+        "description": "Generates an image using ComfyUI. Provide either 'workflow_id' to use a pre-existing workflow file or 'workflow_json' to use a dynamically generated one. Optional parameters: prompt, negative_prompt, model_name, seed, steps, cfg, custom_params.\n\nIMPORTANT: This is an asynchronous tool. The tool will return a placeholder string immediately (format: {{VCP_ASYNC_RESULT::VCPComfyUIPlugin::{request_id}}}). You MUST include this placeholder string EXACTLY in your final response to the user.",
         "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」VCPComfyUIPlugin「末」,\\nworkflow_id:「始」basic_txt2img.json「末」,\\nprompt:「始」a beautiful landscape painting「末」,\\nseed:「始」12345「末」\\n<<<[END_TOOL_REQUEST]>>>"
       },
       {
@@ -70,5 +70,11 @@
         "example": "<<<[TOOL_REQUEST]>>>\\ntool_name:「始」VCPComfyUIPlugin「末」,\\ncommand:「始」describe_node「末」,\\nnode_class_type:「始」KSampler「末」\\n<<<[END_TOOL_REQUEST]>>>"
       }
     ]
+  },
+  "webSocketPush": {
+    "enabled": true,
+    "messageType": "image_generation_status",
+    "usePluginResultAsMessage": true,
+    "targetClientType": "VCPLog"
   }
 }
